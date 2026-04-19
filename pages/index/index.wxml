@@ -1,0 +1,161 @@
+<view class="container">
+  <!-- 表单区域 -->
+  <view class="form-section">
+    <!-- 图片上传 -->
+    <view class="form-group">
+      <view class="form-label">
+        <text class="iconfont icon-image"></text>
+        <text>添加图片</text>
+        <text class="label-hint">最多6张</text>
+      </view>
+      <view class="image-upload-wrapper">
+        <view class="image-grid">
+          <view 
+            class="image-item" 
+            wx:for="{{images}}" 
+            wx:key="index"
+          >
+            <image src="{{item.path}}" mode="aspectFill" />
+            <view class="delete-btn" catchtap="deleteImage" data-index="{{index}}">
+              <text class="iconfont icon-close"></text>
+            </view>
+          </view>
+          <view class="add-btn" catchtap="chooseImage" wx:if="{{images.length < 6}}">
+            <text class="iconfont icon-add"></text>
+            <text>添加图片</text>
+          </view>
+        </view>
+        <view class="upload-hint" wx:if="{{images.length === 0}}">
+          <text>上传照片</text>
+          <text>发布内容</text>
+          <text>生成海报</text>
+          <text>转发好友</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 标题 -->
+    <view class="form-group">
+      <view class="form-label">
+        <text class="iconfont icon-edit"></text>
+        <text>标题</text>
+      </view>
+      <input 
+        class="form-input" 
+        placeholder="输入海报标题" 
+        maxlength="20"
+        value="{{title}}"
+        bindinput="onTitleInput"
+      />
+      <view class="char-count">{{titleCount}}/20</view>
+    </view>
+
+    <!-- 正文 -->
+    <view class="form-group">
+      <view class="form-label">
+        <text class="iconfont icon-text"></text>
+        <text>正文内容</text>
+      </view>
+      <textarea 
+        class="form-textarea" 
+        placeholder="输入正文内容" 
+        maxlength="300"
+        value="{{content}}"
+        bindinput="onContentInput"
+      />
+      <view class="char-count">{{contentCount}}/300</view>
+    </view>
+
+    <!-- 标签 -->
+    <view class="form-group">
+      <view class="form-label">
+        <text class="iconfont icon-tag"></text>
+        <text>标签</text>
+        <view 
+          class="default-tag-inline" 
+          wx:for="{{defaultTags}}" 
+          wx:key="index"
+          catchtap="selectDefaultTag"
+          data-tag="{{item}}"
+        >{{item}}</view>
+      </view>
+      <view class="tag-input-wrapper">
+        <input 
+          class="tag-input" 
+          placeholder="输入标签后点击添加" 
+          maxlength="10"
+          value="{{tagInput}}"
+          bindinput="onTagInput"
+          bindconfirm="addTag"
+        />
+        <view class="tag-add-btn" catchtap="addTag">添加</view>
+      </view>
+      <view class="tag-list" wx:if="{{tags.length > 0}}">
+        <view 
+          class="tag-item" 
+          wx:for="{{tags}}" 
+          wx:key="index"
+        >
+          <text>{{item}}</text>
+          <text class="tag-delete" catchtap="deleteTag" data-index="{{index}}">×</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 地理位置 - 暂时隐藏 -->
+    <!-- <view class="form-group">
+      <view class="form-label">
+        <text class="iconfont icon-location"></text>
+        <text>地理位置</text>
+        <text class="label-hint" wx:if="{{location}}">已获取</text>
+      </view>
+      <view class="location-input {{location ? 'has-location' : ''}}" catchtap="getLocation">
+        <text class="location-text" wx:if="{{location}}">{{location}}</text>
+        <text class="location-placeholder" wx:else>点击获取当前位置</text>
+        <text class="iconfont icon-refresh"></text>
+      </view>
+    </view> -->
+
+    <!-- 按钮 -->
+    <view class="form-group">
+      <view class="btn-primary" catchtap="generatePoster">
+        <text>生成海报</text>
+      </view>
+      <view class="btn-secondary" catchtap="savePoster" wx:if="{{canSave}}">
+        <text>{{isSaving ? '保存中...' : '保存到相册'}}</text>
+      </view>
+      <view class="copyright">由CodeBuddy全程开发</view>
+    </view>
+  </view>
+
+  <!-- 海报预览区域 -->
+  <view class="preview-section" wx:if="{{showPreview}}">
+    <view class="preview-title">
+      <text>海报预览</text>
+    </view>
+    <view class="poster-preview">
+      <image 
+        class="poster-image" 
+        src="{{generatedPoster}}" 
+        mode="widthFix"
+        wx:if="{{generatedPoster && !isGenerating}}"
+      />
+      <view class="generating" wx:if="{{isGenerating}}">
+        <view class="spinner"></view>
+        <text>生成中...</text>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 隐藏的Canvas用于生成海报 -->
+<canvas 
+  canvas-id="posterCanvas" 
+  style="position:fixed;top:-9999px;left:-9999px;width:1080px;height:{{posterHeight * 2}}px;"
+/>
+
+<!-- 隐藏的Canvas用于压缩图片 -->
+<canvas 
+  canvas-id="compressCanvas" 
+  style="position:fixed;top:-9999px;left:-9999px;width:1920px;height:1920px;"
+/>
